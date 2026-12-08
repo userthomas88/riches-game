@@ -1,0 +1,384 @@
+/* ============ Pixel Riches design contract: single source of tokens ====== */
+:root {
+  --bg: #14162b;
+  --panel: #222544;
+  --panel-light: #2e325c;
+  --ink: #f4f4f4;
+  --muted: #94a0b8;
+  --player: #38b764;
+  --player-dark: #257a47;
+  --ai: #b13e53;
+  --ai-dark: #7a2f3a;
+  --gold: #ffcd75;
+  --ap: #41a6f6;
+  --outline: #0d0f1e;
+  --wood: #63c74d;
+  --fire: #ef7d57;
+  --earth: #d9a066;
+  --metal: #ffcd75;
+  --water: #41a6f6;
+
+  --pixel-font: 'Press Start 2P', 'Cubic 11', 'Zpix', 'Noto Sans Mono CJK SC',
+    'PingFang SC', 'Microsoft YaHei', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--pixel-font);
+  image-rendering: pixelated;
+  -webkit-font-smoothing: none;
+}
+
+#app {
+  min-height: 100vh;
+  /* Dithering-style dotted backdrop */
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(65, 166, 246, 0.08) 0, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(177, 62, 83, 0.08) 0, transparent 40%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 4px);
+}
+
+/* ============ Hard pixel borders (no border-radius) ====================== */
+.pixel-panel {
+  background: var(--panel);
+  border: 3px solid var(--outline);
+  box-shadow:
+    inset 0 0 0 2px var(--panel-light),
+    4px 4px 0 var(--outline);
+  padding: 12px;
+}
+
+.pixel-btn {
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--panel-light);
+  border: 3px solid var(--outline);
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.35), inset 3px 3px 0 rgba(255, 255, 255, 0.12);
+  padding: 8px 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.05s steps(2);
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.pixel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pixel-btn--gold {
+  background: var(--gold);
+  color: var(--outline);
+}
+
+.pixel-btn--player {
+  background: var(--player-dark);
+}
+
+.pixel-btn--ai {
+  background: var(--ai-dark);
+}
+
+.pixel-btn--big {
+  font-size: 14px;
+  padding: 14px 22px;
+}
+
+/* ============ Bars and pips ============================================= */
+.bar {
+  position: relative;
+  height: 14px;
+  background: var(--outline);
+  border: 2px solid var(--outline);
+  overflow: hidden;
+}
+
+.bar__fill {
+  height: 100%;
+  transition: width 0.25s steps(6);
+}
+
+.bar__fill--player {
+  background: var(--player);
+}
+
+.bar__fill--ai {
+  background: var(--ai);
+}
+
+.bar__fill--gold {
+  background: var(--gold);
+}
+
+.bar__fill--water {
+  background: var(--ap);
+}
+
+.ap-pip {
+  width: 14px;
+  height: 14px;
+  background: var(--outline);
+  border: 2px solid var(--outline);
+  display: inline-block;
+  margin-right: 4px;
+}
+
+.ap-pip--on {
+  background: var(--ap);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ============ Map hotspots ============================================== */
+.map-box {
+  position: relative;
+  width: 100%;
+  border: 4px solid var(--outline);
+  box-shadow: inset 0 0 0 2px var(--panel-light), 6px 6px 0 var(--outline);
+  background: #0b1a33;
+  overflow: hidden;
+}
+
+.map-box canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: rgba(13, 15, 30, 0.82);
+  border: 2px solid var(--outline);
+  padding: 3px 6px;
+  cursor: pointer;
+  font-family: var(--pixel-font);
+  min-width: 64px;
+}
+
+.hotspot--selected {
+  outline: 3px solid var(--gold);
+  z-index: 5;
+}
+
+.hotspot__flag {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--outline);
+}
+
+.hotspot__name {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.hotspot__meta {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.hotspot .mini-bar {
+  width: 100%;
+  height: 5px;
+  background: var(--outline);
+  display: flex;
+}
+
+.hotspot .mini-bar__p {
+  height: 100%;
+  background: var(--player);
+}
+
+.hotspot .mini-bar__a {
+  height: 100%;
+  background: var(--ai);
+}
+
+/* ============ Layout ==================================================== */
+.shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .game-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar__stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.topbar__stat b {
+  color: var(--gold);
+  font-size: 14px;
+}
+
+.log-panel {
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.log-line--PLAYER {
+  color: #8de0b0;
+}
+
+.log-line--AI {
+  color: #ef8aa0;
+}
+
+.log-line--NEUTRAL {
+  color: var(--muted);
+}
+
+/* ============ Element action grid ====================================== */
+.element-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.element-btn {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left-width: 6px;
+}
+
+.element-btn small {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+/* ============ Overlays ================================================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 9, 20, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+
+.overlay__card {
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+}
+
+.title-screen {
+  background-size: cover;
+  background-position: center;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.title-card {
+  background: rgba(18, 20, 42, 0.92);
+  max-width: 620px;
+}
+
+.sprite-bounce {
+  animation: sprite-bob 0.9s steps(2) infinite;
+}
+
+.blink {
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes sprite-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 10px;
+  letter-spacing: 1px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+.error-banner {
+  background: var(--ai-dark);
+  border: 2px solid var(--outline);
+  padding: 8px;
+  font-size: 11px;
+}
+
+.texture-frame {
+  position: relative;
+}
+
+.texture-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  background-image: var(--texture-url);
+  background-size: 128px;
+  mix-blend-mode: overlay;
+}

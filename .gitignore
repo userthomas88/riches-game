@@ -1,0 +1,14 @@
+# Java / Maven
+server/target/
+server/data/
+*.class
+
+# Node / Vite
+client/node_modules/
+client/dist/
+npm-debug.log*
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
